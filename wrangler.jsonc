@@ -1,0 +1,37 @@
+// Accelo connector. Configuration reference:
+// https://developers.cloudflare.com/workers/wrangler/configuration/
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "accelo-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-03-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    // The URL Claude connects to. Every token is bound to it. Set to the deployed URL,
+    // for example https://accelo-mcp.<account-subdomain>.workers.dev/mcp
+    "MCP_RESOURCE": "https://accelo-mcp.<account-subdomain>.workers.dev/mcp",
+    "ACCELO_DEPLOYMENT": "<your-accelo-deployment>",
+    // Days to keep audit rows. A decision for the security owner.
+    "AUDIT_RETENTION_DAYS": "365"
+  },
+  // Secrets, set with `npx wrangler secret put <NAME>`, never committed:
+  //   ACCELO_CLIENT_ID, ACCELO_CLIENT_SECRET (the Accelo Web Application)
+  //   COOKIE_ENCRYPTION_KEY (random, e.g. `openssl rand -hex 32`)
+  "secrets": {
+    "required": ["ACCELO_CLIENT_ID", "ACCELO_CLIENT_SECRET", "COOKIE_ENCRYPTION_KEY"]
+  },
+  "kv_namespaces": [
+    // Encrypted OAuth grants and tokens. Create with `npx wrangler kv namespace create OAUTH_KV`.
+    { "binding": "OAUTH_KV", "id": "<kv-namespace-id>" }
+  ],
+  "d1_databases": [
+    // Audit log. Create with `npx wrangler d1 create accelo-mcp-audit`, then apply schema.sql.
+    { "binding": "AUDIT_DB", "database_name": "accelo-mcp-audit", "database_id": "<d1-database-id>" }
+  ],
+  "triggers": {
+    // Daily audit retention cleanup, 03:00 UTC.
+    "crons": ["0 3 * * *"]
+  },
+  "observability": { "enabled": true },
+  "dev": { "port": 8788 }
+}

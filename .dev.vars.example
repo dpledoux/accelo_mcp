@@ -1,0 +1,3 @@
+ACCELO_CLIENT_ID=<Accelo Web Application client id>
+ACCELO_CLIENT_SECRET=<Accelo Web Application client secret>
+COOKIE_ENCRYPTION_KEY=<output of: openssl rand -hex 32>
